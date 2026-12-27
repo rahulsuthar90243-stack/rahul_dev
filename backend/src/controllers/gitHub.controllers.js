@@ -5,7 +5,9 @@ const githubEndpoint = "https://api.github.com/graphql";
 const githubQuery = `
 	query GithubProfile($username: String!) {
 		user(login: $username) {
+			login
 			repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
+				totalCount
 				nodes {
 					stargazerCount
 					languages(first: 20, orderBy: { field: SIZE, direction: DESC }) {
@@ -21,6 +23,13 @@ const githubQuery = `
 				totalPullRequestContributions
 				totalIssueContributions
 				totalRepositoriesWithContributedCommits
+				contributionCalendar {
+					weeks {
+						contributionDays {
+							contributionCount
+						}
+					}
+				}
 			}
 		}
 	}
@@ -73,12 +82,22 @@ const getGithubData = async (request, response) => {
 			.sort((first, second) => second.percentage - first.percentage);
 
 		const contributions = user.contributionsCollection;
+		const weeks = contributions.contributionCalendar?.weeks ?? [];
+		const cadence = weeks
+			.slice(-16)
+			.map((week) =>
+				(week.contributionDays ?? []).reduce((sum, day) => sum + (day.contributionCount ?? 0), 0)
+			);
+
 		return response.json({
+			username: user.login || username,
+			totalRepos: user.repositories.totalCount ?? repositories.length,
 			totalStars: repositories.reduce((sum, repository) => sum + repository.stargazerCount, 0),
 			totalCommits: contributions.totalCommitContributions,
 			totalPRs: contributions.totalPullRequestContributions,
 			totalIssues: contributions.totalIssueContributions,
 			contributedTo: contributions.totalRepositoriesWithContributedCommits,
+			cadence,
 			languages: languagePercentages,
 		});
 	} catch (error) {

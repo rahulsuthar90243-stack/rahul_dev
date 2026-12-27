@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import TiltCard from "./TiltCard";
 
 /**
  * ExperienceCard
@@ -13,7 +13,11 @@ export default function ExperienceCard({
   technologies = [],
 }) {
   return (
-    <motion.article
+    <TiltCard
+      as="article"
+      maxTilt={10}
+      hoverScale={1.02}
+      perspective={1000}
       className="
         w-full max-w-sm sm:max-w-md
         rounded-2xl border border-white/10
@@ -54,6 +58,6 @@ export default function ExperienceCard({
           ))}
         </ul>
       )}
-    </motion.article>
+    </TiltCard>
   );
 }

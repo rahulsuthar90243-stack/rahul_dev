@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+
+dotenv.config({ path: new URL("../.env", import.meta.url) });
 import cors from "cors";      // this middleware is used to share resources between different origins (domains) in web applications
 import express from "express";
 import leetcodeRouter from "./routers/leetcode.router.js"

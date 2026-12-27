@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+
+dotenv.config({ path: new URL("../../.env", import.meta.url) });
 
 const leetcodeEndpoint = process.env.LEETCODE_ENDPOINT || "https://leetcode.com/graphql/";
 
@@ -57,15 +59,16 @@ function normaliseLeetCodeResponse(body) {
   }
 
   return {
+    username: profile.username ?? username,
     solved: findCount(submissions, "All"),
     total: findCount(questionCounts, "All"),
     rank: profile.profile?.ranking ?? null,
     badges: profile.badges?.length ?? null,
     reputation: profile.profile?.reputation ?? null,
     difficulties: [
-      toDifficulty(submissions, questionCounts, "Easy", "#21d4fd"),
-      toDifficulty(submissions, questionCounts, "Medium", "#25d6a2"),
-      toDifficulty(submissions, questionCounts, "Hard", "#ff7668"),
+      toDifficulty(submissions, questionCounts, "Easy", "#6366f1"),
+      toDifficulty(submissions, questionCounts, "Medium", "#10b981"),
+      toDifficulty(submissions, questionCounts, "Hard", "#f59e0b"),
     ],
   };
 }

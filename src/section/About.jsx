@@ -1,9 +1,13 @@
-import { div, section } from 'framer-motion/client'
 import React from 'react'
-import {motion} from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import profile from "../assets/profile.png"
 
 function About() {
+  const reduceMotion = useReducedMotion();
+  const reveal = {
+    hidden: { opacity: 0, y: reduceMotion ? 0 : 22 },
+    visible: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] } },
+  };
 
   const stats = [
     {label: "Experience", value: "3+ Months"},
@@ -34,46 +38,49 @@ function About() {
       <div className="relative z-10 max-w-6xl w-full mx-auto px-6 md:px-10 lg:px-12 py-16 flex flex-col gap-12">
         <motion.div
           className="flex flex-col md:flex-row items-center md:items-stretch gap-8"
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true, amount: 0.5 }}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.25 }}
+          variants={{
+            hidden: {},
+            visible: { transition: { staggerChildren: reduceMotion ? 0 : 0.11, delayChildren: reduceMotion ? 0 : 0.04 } },
+          }}
         >
           <motion.div
-            className="relative w-[160px] h-[160px] md:w-[200px] md:h-[200px] rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-r from-[#302b63]/20 to-[#302b63]/20 border border-[#1cd8d2]/25"
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 10 }}
+            variants={reveal}
+            className="relative w-[160px] h-[160px] md:w-[200px] md:h-[200px] shrink-0 rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-r from-[#302b63]/20 to-[#302b63]/20 border border-[#1cd8d2]/25"
+            whileHover={reduceMotion ? undefined : { y: -5, scale: 1.025 }}
+            transition={{ type: "spring", stiffness: 260, damping: 24 }}
           >
-            <img src={profile} alt="profile" className="absolute  inset-0" />
+            <img src={profile} alt="profile" className="absolute inset-0 h-full w-full object-cover" />
           </motion.div>
 
-          <div className="flex-1 flex flex-col justify-center text-center md:text-left">
-            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#1cd8d2] via-[#01b689] to-[#04a19c] animate-pulse">
+          <motion.div variants={reveal} className="flex-1 flex flex-col justify-center text-center md:text-left">
+            <motion.h2 variants={reveal} className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#1cd8d2] via-[#01b689] to-[#04a19c]">
               Rahul Suthar
-            </h2>
+            </motion.h2>
 
-            <p className="mt-2 text-lg sm:text-xl text-white/90 font-semibold">
+            <motion.p variants={reveal} className="mt-2 text-lg sm:text-xl text-white/90 font-semibold">
               Full Stack Developer
-            </p>
+            </motion.p>
 
-            <p className="mt-4 text-gray-300 leading-relaxed text-base sm:text-lg max-w-2xl md:max-w-3xl">
+            <motion.p variants={reveal} className="mt-4 text-gray-300 leading-relaxed text-base sm:text-lg max-w-2xl md:max-w-3xl">
               Full Stack Developer passionate about building real-world web
               applications and exploring AI automation. I believe in learning
               through practical projects, continuous improvement, and solving
               real-world problems. Currently seeking opportunities to
               contribute, learn from experienced professionals, and grow as a
               software developer
-            </p>
+            </motion.p>
 
             <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-xl">
               {stats.map((item, i) => (
                 <motion.div
                   key={i}
                   className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center"
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 * i, duration: 0.6 }}
-                  viewport={{ once: true, amount: 0.4 }}
+                  variants={reveal}
+                  whileHover={reduceMotion ? undefined : { y: -4, borderColor: "rgba(28,216,210,0.35)" }}
+                  transition={{ type: "spring", stiffness: 280, damping: 24 }}
                 >
                   <div className="text-sm text-gray-400">{item.label}</div>
                   <div className="text-base font-semibold">{item.value}</div>
@@ -81,7 +88,7 @@ function About() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-3 justify-center sm:justify-start">
+            <motion.div variants={reveal} className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-3 justify-center sm:justify-start">
               <a
                 href="#projects"
                 className="inline-flex items-center justify-center rounded-lg bg-white text-black font-semibold px-5 py-3 hover:bg-gray-200 transition"
@@ -94,16 +101,16 @@ function About() {
               >
                 Get in Touch
               </a>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </motion.div>
 
         <motion.div
           className="text-center md:text-left"
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true, amount: 0.4 }}
+          initial="hidden"
+          whileInView="visible"
+          variants={reveal}
+          viewport={{ once: true, amount: 0.3 }}
         >
           <h3 className="text-2xl sm:text-3xl font-bold text-white mb-3">
             About Me

@@ -1,11 +1,11 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import photo1 from "../assets/photo1.png"
-import photo2 from "../assets/photo2.png"
+import axiora from "../assets/axiora.png"
 import photo3 from "../assets/photo3.png"
-import img1 from "../assets/img1.png"
-import img2 from "../assets/img2.jpg"
 import img3 from "../assets/img3.jpg"
+import Knowva1 from "../assets/Knowva1.png"
+import axiotaMobile from "../assets/axiotaMobile.png"
+import knowvaMobile from "../assets/knowvaMobile.png"
 
 const useIsMobile = (query = "(max-width : 639px)") => {  // default query is for mobile devices with a max width of 639px
   const [isMobile, setIsMobile] = useState(
@@ -28,25 +28,70 @@ const useIsMobile = (query = "(max-width : 639px)") => {  // default query is fo
 function Projects() {
   const isMobile = useIsMobile();
   const sceneRef = useRef();
+  const imageRef = useRef(null);
+  const [cursorMotionEnabled, setCursorMotionEnabled] = useState(false);
+  const pointerX = useMotionValue(50);
+  const pointerY = useMotionValue(50);
+  const imageX = useSpring(useMotionValue(0), { stiffness: 120, damping: 22, mass: 0.7 });
+  const imageY = useSpring(useMotionValue(0), { stiffness: 120, damping: 22, mass: 0.7 });
+  const rotateX = useSpring(useMotionValue(0), { stiffness: 110, damping: 20, mass: 0.7 });
+  const rotateY = useSpring(useMotionValue(0), { stiffness: 110, damping: 20, mass: 0.7 });
+  const spotlight = useMotionTemplate`radial-gradient(ellipse 38% 34% at ${pointerX}% ${pointerY}%, rgba(185,255,207,0.34), rgba(34,211,135,0.15) 42%, transparent 76%)`;
+
+  useEffect(() => {
+    const pointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setCursorMotionEnabled(pointerQuery.matches && !reducedMotionQuery.matches);
+    update();
+    pointerQuery.addEventListener("change", update);
+    reducedMotionQuery.addEventListener("change", update);
+    return () => {
+      pointerQuery.removeEventListener("change", update);
+      reducedMotionQuery.removeEventListener("change", update);
+    };
+  }, []);
+
+  const handleImagePointerMove = (event) => {
+    if (!cursorMotionEnabled || event.pointerType !== "mouse" || !imageRef.current) return;
+    const rect = imageRef.current.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    pointerX.set(x * 100);
+    pointerY.set(y * 100);
+    imageX.set((x - 0.5) * -24);
+    imageY.set((y - 0.5) * -18);
+    rotateX.set((0.5 - y) * 7);
+    rotateY.set((x - 0.5) * 9);
+  };
+
+  const resetImagePointer = () => {
+    pointerX.set(50);
+    pointerY.set(50);
+    imageX.set(0);
+    imageY.set(0);
+    rotateX.set(0);
+    rotateY.set(0);
+  };
 
   const projects = useMemo(
     () => [
       {
-        title: "AI Tools Directory",
-        link: "https://ai-hunt-delta.vercel.app/",
-        bgColor: "#020024",
-        image: isMobile ? img1 : photo1,
+        title: "Axiora",
+        link: "https://axiora-wrxw.vercel.app/",
+        bgColor: "#0b1120",
+        image: isMobile ? axiotaMobile : axiora,
       },
        {
-        title: "MegaPost",
-        link: "https://github.com/rahulsuthar90243-stack/MegaPost",
-        bgColor: "#dc9317",
-        image: isMobile ? img2 : photo2,
+        title: "Knowva AI",
+        link: "https://knowva-ai-liard.vercel.app/",
+        bgColor: "#0b1120",
+        image: Knowva1,
+        image: isMobile ? knowvaMobile : Knowva1,
       },
        {
         title: "APIForge ",
         link: "https://github.com/rahulsuthar90243-stack/backend_application",
-        bgColor: "#01661C",
+        bgColor: "#051d14",
         image: isMobile ? img3 : photo3
       }
     ],
@@ -111,16 +156,13 @@ function Projects() {
           )}
          </AnimatePresence>
 
-         <div className={`relative w-full overflow-hidden rounded-md bg-black/20 shadow-[0_24px_45px_-18px_rgba(0,0,0,0.85)] sm:rounded-lg ${isMobile ? "aspect-[4/7] max-h-[75vh] max-w-[430px]" : "aspect-video"}`}
-                         style={{zIndex:10, transition: "box-shadow 250ms ease"}}>
-          <img src={project.image} alt={project.title} 
+         <motion.div ref={idx === activeIndex ? imageRef : null} onPointerMove={handleImagePointerMove} onPointerLeave={resetImagePointer}
+          className={`group relative w-full overflow-hidden rounded-md bg-black/20 shadow-[0_24px_45px_-18px_rgba(0,0,0,0.85)] sm:rounded-lg ${isMobile ? "aspect-[4/7] max-h-[75vh] max-w-[430px]" : "aspect-video"}`}
+          style={{zIndex:10, perspective: 1100, rotateX: cursorMotionEnabled ? rotateX : 0, rotateY: cursorMotionEnabled ? rotateY : 0, transformStyle: "preserve-3d", transition: "box-shadow 250ms ease"}}>
+          <motion.img src={project.image} alt={project.title}
           className='h-full w-full object-contain drop-shadow-2xl'
-          style={{
-            position: "relative",
-            zIndex: 10,
-            filter: "drop-shadow(0,16px 40px rgba(0,0,0, 0.65))",
-            transition: "filter 200ms ease",
-          }}
+          style={{ x: imageX, y: imageY, scale: 1.025, transformOrigin: "center" }}
+          
           loading="lazy"
           /> 
           <div className='pointer-events-none absolute inset-0'
@@ -129,7 +171,8 @@ function Projects() {
             background: "linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0) 40%)"
           }}>
           </div>
-         </div >
+          {cursorMotionEnabled && <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[12] opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: spotlight }} />}
+         </motion.div >
           </div>
          ))}
         </div>

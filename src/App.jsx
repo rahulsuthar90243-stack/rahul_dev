@@ -10,12 +10,14 @@ import { useState } from "react"
 import IntroAnimation from "./components/IntroAnimation"
 import GitandLettcdoePage from "./section/GitandLettcdoePage"
 import Footer from "./section/Footer"
+import { useSmoothScroll } from "./hooks/useSmoothScroll"
 
 
 
 function App() {
 
   const [introDone, setIntroDone] = useState(false);
+  useSmoothScroll(introDone);
 
   return (
 

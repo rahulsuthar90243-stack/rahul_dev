@@ -147,7 +147,7 @@ function Home() {
               View My Work
             </a>
             <a
-              href="/resume.pdf"
+              href="/Rahul_Suthar_resume.pdf"
               download
               className="px-6 py-3 rounded-full font-medium text-black bg-white shadow-lg hover:bg-gray-200 hover:scale-105 transition-all"
             >

@@ -1,99 +1,305 @@
 import { useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa";
+import TiltCard from "./TiltCard";
 
 const emptyStats = {
-	totalStars: 0,
-	totalCommits: 0,
-	totalPRs: 0,
-	totalIssues: 0,
-	contributedTo: 0,
-	languages: [],
+  username: "",
+  totalRepos: null,
+  totalStars: 0,
+  totalCommits: 0,
+  totalPRs: 0,
+  totalIssues: 0,
+  contributedTo: 0,
+  cadence: [],
+  languages: [],
 };
 
-export default function Github({
-	username = "rahulsuthar90243-stack",
-	endpoint = `${import.meta.env.VITE_SERVER_API_URL ?? ""}/api/github`,
-	className = "",
-}) {
-	const [stats, setStats] = useState(null);
-	const [error, setError] = useState("");
+const LANGUAGE_COLORS = {
+  JavaScript: "#10b981",
+  TypeScript: "#6366f1",
+  C: "#ec4899",
+  "C++": "#f59e0b",
+  CSS: "#a78bfa",
+  HTML: "#38bdf8",
+  Java: "#94a3b8",
+  Python: "#22c55e",
+};
 
-	useEffect(() => {
-		const controller = new AbortController();
-		const query = username ? `?username=${encodeURIComponent(username)}` : "";
+const FALLBACK_COLORS = [
+  "#10b981",
+  "#6366f1",
+  "#ec4899",
+  "#f59e0b",
+  "#a78bfa",
+  "#38bdf8",
+  "#94a3b8",
+  "#22c55e",
+];
 
-		async function loadGithubStats() {
-			try {
-				const response = await fetch(`${endpoint}${query}`, {
-					signal: controller.signal,
-					headers: { Accept: "application/json" },
-				});
-				if (!response.ok) throw new Error("GitHub request failed");
-				setStats({ ...emptyStats, ...(await response.json()) });
-			} catch (requestError) {
-				if (requestError.name !== "AbortError") setError("GitHub stats unavailable.");
-			}
-		}
-
-		loadGithubStats();
-		return () => controller.abort();
-	}, [endpoint, username]);
-
-	const data = stats || emptyStats;
-
-	return (
-		<section className={`github-card ${className}`} aria-labelledby="github-title">
-			<div className="github-heading">
-				<span className="github-icon" aria-hidden="true"><FaGithub /></span>
-				<h2 id="github-title">GitHub</h2>
-				{!stats && !error && <span className="github-loading" aria-label="Loading GitHub stats" />}
-			</div>
-
-			{error && <p className="github-message" role="status">{error}</p>}
-
-			<div className="github-stats">
-				{[
-					["⭐", data.totalStars, "Total Stars Earned"],
-					["💻", data.totalCommits, "Total Commits"],
-					["🔀", data.totalPRs, "Total PRs"],
-					["❗", data.totalIssues, "Total Issues"],
-					["📊", data.contributedTo, "Contributed to"],
-				].map(([icon, value, label]) => (
-					<div className="github-stat" key={label}>
-						<span className="github-stat-icon" aria-hidden="true">{icon}</span>
-						<strong>{stats ? Number(value).toLocaleString() : "—"}</strong>
-						<span>{label}</span>
-					</div>
-				))}
-			</div>
-
-			<div className="github-languages">
-				<div className="github-section-title"><span>🟦</span><strong>Languages %</strong></div>
-				{data.languages.map((language) => (
-					<div className="github-language" key={language.name}>
-						<div><span>{language.name}</span><strong>{language.percentage}%</strong></div>
-						<div className="github-language-track"><span style={{ width: `${language.percentage}%` }} /></div>
-					</div>
-				))}
-				{!stats && <div className="github-language-placeholder">Loading languages...</div>}
-				{stats && !data.languages.length && <div className="github-language-placeholder">No language data found.</div>}
-			</div>
-		</section>
-	);
+function getLanguageColor(name, index) {
+  return LANGUAGE_COLORS[name] || FALLBACK_COLORS[index % FALLBACK_COLORS.length];
 }
 
-const styles = `
-	.github-card { box-sizing:border-box; width:100%; max-width:550px; min-width:0; margin:0 auto; padding:clamp(16px, 3vw, 20px); color:#f7f8ff; background:#17191e; border:1px solid #3b3f47; border-radius:20px; box-shadow:0 18px 50px rgba(0,0,0,.3); font-family:inherit; transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
-	.github-card:hover { transform:translateY(-4px); border-color:#676d79; box-shadow:0 24px 58px rgba(0,0,0,.42); }
-	.github-heading { display:flex; align-items:center; gap:10px; min-height:28px; }.github-heading h2 { margin:0; font:700 22px/1.2 inherit; letter-spacing:-.03em; background:linear-gradient(90deg,#25d9fa,#8a62ff); -webkit-background-clip:text; background-clip:text; color:transparent; }.github-icon { display:grid; place-items:center; width:25px; height:25px; color:#32d5fb; font-size:21px; }.github-loading { width:52px; height:3px; margin-left:auto; overflow:hidden; border-radius:99px; background:#30343c; }.github-loading::after { content:""; display:block; width:42%; height:100%; background:#58d9ff; animation:github-load 1s ease-in-out infinite; }
-	.github-message { margin:12px 0 -2px; color:#aeb5c1; font-size:12px; }.github-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:20px; }.github-stat { min-width:0; min-height:92px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; background:#24272e; border:1px solid #424751; border-radius:13px; text-align:center; }.github-stat-icon { font-size:17px; }.github-stat strong { font-size:19px; letter-spacing:-.035em; }.github-stat span:last-child { color:#b4bbc6; font-size:10px; line-height:1.2; }
-	.github-languages { display:grid; gap:12px; margin-top:22px; }.github-section-title { display:flex; align-items:center; gap:7px; font-size:13px; }.github-language { display:grid; gap:6px; }.github-language > div:first-child { display:flex; justify-content:space-between; color:#c3c9d2; font-size:12px; }.github-language strong { color:#fff; }.github-language-track { height:8px; overflow:hidden; border-radius:999px; background:#363a42; }.github-language-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#58a6ff,#25d6a2); transition:width .65s ease; }.github-language-placeholder { color:#8f98a6; font-size:12px; }
-	@keyframes github-load { from { transform:translateX(-120%); } to { transform:translateX(290%); } } @media (max-width:540px) { .github-card { border-radius:16px; }.github-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }.github-stat { min-height:78px; }.github-stat strong { font-size:16px; }.github-stat span:last-child { font-size:9px; } }
-`;
+function getCadenceClass(count, maxCount) {
+  if (!count || maxCount <= 0) return "bg-[#1b2230]";
+  const ratio = count / maxCount;
+  if (ratio <= 0.25) return "bg-emerald-950";
+  if (ratio <= 0.5) return "bg-emerald-700/80";
+  if (ratio <= 0.75) return "bg-emerald-500/85";
+  return "bg-emerald-400";
+}
 
-if (typeof document !== "undefined" && !document.getElementById("github-card-styles")) {
-	const style = document.createElement("style");
-	style.id = "github-card-styles";
-	style.textContent = styles;
-	document.head.appendChild(style);
+export default function Github({
+  username = import.meta.env.VITE_GITHUB_USERNAME,
+  endpoint = `${import.meta.env.VITE_SERVER_API_URL ?? ""}/api/github`,
+  onUsernameResolved,
+  className = "",
+}) {
+  const [stats, setStats] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = username ? `?username=${encodeURIComponent(username)}` : "";
+
+    async function loadGithubStats() {
+      try {
+        const response = await fetch(`${endpoint}${query}`, {
+          signal: controller.signal,
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error("GitHub request failed");
+        const payload = { ...emptyStats, ...(await response.json()) };
+        setStats(payload);
+        if (payload.username && onUsernameResolved) {
+          onUsernameResolved(payload.username);
+        }
+      } catch (requestError) {
+        if (requestError.name !== "AbortError") setError("GitHub stats unavailable.");
+      }
+    }
+
+    loadGithubStats();
+    return () => controller.abort();
+  }, [endpoint, username, onUsernameResolved]);
+
+  const isLoading = !stats && !error;
+  const data = stats || emptyStats;
+  const displayUsername = data.username || username || "—";
+  const topLanguages = data.languages.slice(0, 8);
+
+  const cadenceBuckets =
+    Array.isArray(data.cadence) && data.cadence.length > 0
+      ? data.cadence.slice(-16)
+      : Array.from({ length: 16 }, () => 0);
+  const maxCadence = Math.max(...cadenceBuckets, 0);
+
+  const statItems = [
+    {
+      label: "Total Stars",
+      value: data.totalStars,
+      iconColor: "text-amber-400",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <path
+            d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: "Total Commits",
+      value: data.totalCommits,
+      iconColor: "text-emerald-400",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <circle cx="12" cy="12" r="3.5" />
+          <path d="M3 12h5.5m7 0H21" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      label: "Total PRs",
+      value: data.totalPRs,
+      iconColor: "text-indigo-400",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <circle cx="6" cy="6" r="2.5" />
+          <circle cx="6" cy="18" r="2.5" />
+          <circle cx="18" cy="18" r="2.5" />
+          <path d="M6 8.5v7M18 15.5V10a3 3 0 0 0-3-3h-3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
+      label: "Total Issues",
+      value: data.totalIssues,
+      iconColor: "text-rose-400",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <circle cx="12" cy="12" r="8.5" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </svg>
+      ),
+    },
+    {
+      label: "Contributed",
+      value: data.contributedTo,
+      iconColor: "text-emerald-400",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <path
+            d="M4 6.5A2.5 2.5 0 0 1 6.5 4H10l2 2h5.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11z"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <TiltCard
+      as="section"
+      maxTilt={10}
+      hoverScale={1.02}
+      perspective={1000}
+      className={`bg-[#0d1017] border border-white/[0.08] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-colors duration-300 hover:border-white/[0.16] shadow-[0_20px_50px_rgba(0,0,0,0.45)] ${className}`}
+      aria-labelledby="github-title"
+      aria-busy={isLoading}
+    >
+      <div>
+        {/* Card Header */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-10 h-10 rounded-xl bg-[#101d1b] border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0"
+              aria-hidden="true"
+            >
+              <FaGithub className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 id="github-title" className="text-base sm:text-lg font-bold text-white leading-tight truncate">
+                GitHub
+              </h2>
+              <p className="text-xs text-slate-400 truncate mt-0.5">@{displayUsername}</p>
+            </div>
+          </div>
+
+          <span className="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-semibold tabular-nums shrink-0">
+            {data.totalRepos != null ? `${data.totalRepos} Repos` : isLoading ? "Loading..." : "— Repos"}
+          </span>
+        </div>
+
+        {error && (
+          <p className="mt-3 text-xs text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-1.5" role="status">
+            {error}
+          </p>
+        )}
+
+        {/* 5 Stat Boxes */}
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {statItems.map((item) => (
+            <div
+              key={item.label}
+              className={`bg-[#121620] border border-white/[0.07] rounded-xl p-3 flex flex-col justify-between min-h-[92px] hover:border-white/[0.14] transition-colors ${
+                isLoading ? "animate-pulse" : ""
+              }`}
+            >
+              <span className={item.iconColor} aria-hidden="true">
+                {item.icon}
+              </span>
+              <div className="mt-2">
+                <strong className="block text-lg font-bold text-white tabular-nums whitespace-nowrap leading-tight">
+                  {stats ? Number(item.value).toLocaleString() : "—"}
+                </strong>
+                <span className="block text-[11px] text-slate-400 leading-snug mt-0.5">{item.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Contribution Cadence */}
+        <div className="mt-4 bg-[#121620] border border-white/[0.07] rounded-xl p-4">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <span className="text-xs text-slate-300 font-medium">Contribution Cadence</span>
+            <span className="text-xs font-semibold text-emerald-400 tabular-nums">
+              {stats ? `${Number(data.totalCommits).toLocaleString()} commits` : "— commits"}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5" aria-label="Recent 16-week contribution cadence">
+            {cadenceBuckets.map((count, index) => (
+              <span
+                key={index}
+                title={`${count} contributions`}
+                className={`flex-1 h-2.5 rounded-full transition-colors duration-300 ${getCadenceClass(
+                  count,
+                  maxCadence
+                )}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Languages % */}
+      <div className="mt-6">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2">
+            <span className="text-indigo-400" aria-hidden="true">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v9l6.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <h3 className="text-sm font-semibold text-white">Languages %</h3>
+          </div>
+          <span className="text-xs text-slate-400">Top 8 across repositories</span>
+        </div>
+
+        {/* Stacked Segmented Bar */}
+        <div className="h-2.5 w-full rounded-full bg-[#1a1f2b] overflow-hidden flex gap-[2px]">
+          {topLanguages.map((lang, index) => (
+            <div
+              key={lang.name}
+              title={`${lang.name}: ${lang.percentage}%`}
+              className="h-full transition-all duration-700"
+              style={{
+                width: `${lang.percentage}%`,
+                backgroundColor: getLanguageColor(lang.name, index),
+              }}
+            />
+          ))}
+        </div>
+
+        {/* 2x4 Language Grid */}
+        {topLanguages.length > 0 ? (
+          <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {topLanguages.map((lang, index) => (
+              <div
+                key={lang.name}
+                className="bg-[#121620] border border-white/[0.07] rounded-lg px-2 py-2 flex items-center justify-between gap-1 text-[11px]"
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: getLanguageColor(lang.name, index) }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-slate-200 font-medium truncate">{lang.name}</span>
+                </div>
+                <span className="text-slate-400 tabular-nums shrink-0">{lang.percentage}%</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 text-xs text-slate-400">
+            {isLoading ? "Loading languages..." : "No language data found."}
+          </p>
+        )}
+      </div>
+    </TiltCard>
+  );
 }

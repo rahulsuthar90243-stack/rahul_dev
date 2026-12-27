@@ -1,53 +1,71 @@
 import { AnimatePresence, motion } from "framer-motion";
-import React from "react";
+import React, { useEffect } from "react";
 import { IoMdClose } from "react-icons/io";
 
+const MENU_ITEMS = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
+  { label: "Footer", href: "#footer" },
+];
+
 function OverlayMenu({ isOpen, onClose }) {
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 1024;
-  const origin = isMobile ? "95% 8%" : "50% 8%";
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  const handleLinkClick = (event, href) => {
+    onClose();
+    if (event.defaultPrevented) return;
+    const target = document.querySelector(href);
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, clipPath: `circle(0% at ${origin})` }}
-          animate={{ opacity: 1, clipPath: `circle(150% at ${origin})` }}
-          exit={{ opacity: 0, clipPath: `circle(0% at ${origin})` }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80  backdrop-blur-sm "
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+          onClick={onClose}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92"
         >
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-6 right-6 text-white text-3xl cursor-pointer hover:text-4xl duration-300"
+            className="absolute top-6 right-6 text-white text-3xl p-2 rounded-lg hover:bg-white/10 cursor-pointer transition-colors"
             aria-label="Close Menu"
           >
             <IoMdClose />
           </button>
 
-          <ul className="space-y-6 text-center"
-          onClick={onClose}>
-            {[
-              "Home",
-              "About",
-              "Skills",
-              "Projects",
-              "Experience",
-              "Contact",
-              "Footer"
-            ].map((item, index) => (
-              <motion.li
-                key={item}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-              >
+          <ul
+            className="space-y-5 sm:space-y-6 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {MENU_ITEMS.map((item) => (
+              <li key={item.label}>
                 <a
-                  href={`#${item.toLowerCase()}`}
-                  className="text-4xl text-white font-semibold hover:text-blue-400 transition-colors duration-300"
+                  href={item.href}
+                  onClick={(e) => handleLinkClick(e, item.href)}
+                  className="inline-block text-3xl sm:text-4xl text-white font-semibold hover:text-blue-400 transition-colors duration-150"
                 >
-                  {item}
+                  {item.label}
                 </a>
-              </motion.li>
+              </li>
             ))}
           </ul>
         </motion.div>

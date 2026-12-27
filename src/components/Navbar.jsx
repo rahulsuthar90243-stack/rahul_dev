@@ -1,22 +1,21 @@
 import OverlayMenu from "./OverlayMenu";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Logo3 from "../assets/Logo3.png";
 import { FiMenu } from "react-icons/fi";
-import { useEffect } from "react";
 import { motion } from "framer-motion";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [visible, setVisible] = useState(true);
 
-  const lastScrollY = useRef(window.scrollY);
+  const lastScrollY = useRef(typeof window !== "undefined" ? window.scrollY : 0);
   const timerId = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
-      if (currentScrollY <= 0) {
+      if (currentScrollY <= 10) {
         if (timerId.current) clearTimeout(timerId.current);
         setVisible(true);
       } else if (currentScrollY > lastScrollY.current) {
@@ -41,28 +40,35 @@ function Navbar() {
   return (
     <>
       <motion.nav
-        className={`fixed top-0 left-0 w-full flex items-center justify-center px-6 py-4 z-50 transition-all duration-300 ${visible ? "translate-y-0 opacity-100" : "-translate-y-[150%] opacity-0 pointer-events-none"}`}
-       initial={{ opacity: 0, y: 20}}
-           animate={{ opacity: 1, y: 0}}
-           transition={{ duration: 0.8, delay: 0.3}}
+        className="fixed top-0 left-0 w-full flex items-center justify-between px-6 py-4 z-50"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{
+          opacity: visible ? 1 : 0,
+          y: visible ? 0 : -100,
+        }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        style={{ pointerEvents: visible ? "auto" : "none" }}
       >
-        <div className="absolute left-6 flex items-center">
-          <img src={Logo3} alt="logo" className="mt-8 w-12 h-12" />
-          <div className="mt-12 text-3xl font-bold text-white hidden sm:block">
+        <a href="#home" className="flex items-center gap-2 shrink-0">
+          <img src={Logo3} alt="logo" className="w-10 h-10 sm:w-12 sm:h-12" />
+          <span className="text-2xl sm:text-3xl font-bold text-white hidden sm:inline">
             Rahul
-          </div>
-        </div>
+          </span>
+        </a>
 
-        <div className="block lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2">
+        <div className="lg:absolute lg:left-1/2 lg:-translate-x-1/2">
           <button
+            type="button"
             onClick={() => setMenuOpen(true)}
-            className="text-white text-3xl focus:outline-none mt-4 cursor-pointer"
+            aria-label="Open Menu"
+            aria-expanded={menuOpen}
+            className="text-white text-3xl p-2 rounded-lg hover:bg-white/10 focus:outline-none cursor-pointer transition-colors"
           >
             <FiMenu />
           </button>
         </div>
 
-        <div className="hidden lg:block absolute right-6 top-1/2 -translate-y-1/2 mt-4">
+        <div className="hidden lg:block">
           <a
             href="#contact"
             className="bg-gradient-to-r from-pink-500 to-blue-500 text-white px-5 py-2 rounded-full font-medium shadow-lg hover:opacity-90 transition-opacity duration-300"
@@ -70,7 +76,6 @@ function Navbar() {
             Reach Out
           </a>
         </div>
-
       </motion.nav>
 
       <OverlayMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
