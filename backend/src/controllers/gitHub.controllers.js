@@ -56,14 +56,27 @@ const getGithubData = async (request, response) => {
 			body: JSON.stringify({ query: githubQuery, variables: { username } }),
 		});
 
-		const body = await githubResponse.json();
+		const responseText = await githubResponse.text();
+		let body;
+		try {
+			body = responseText ? JSON.parse(responseText) : {};
+		} catch {
+			body = { message: responseText };
+		}
+
 		if (!githubResponse.ok || body.errors?.length) {
+			const upstreamMessage = body.errors?.[0]?.message || body.message || "GitHub request failed";
+			console.error(`GitHub API error (${githubResponse.status}): ${upstreamMessage}`);
 			return response.status(502).json({
-				error: body.errors?.[0]?.message || "GitHub request failed",
+				error: upstreamMessage,
+				upstreamStatus: githubResponse.status,
 			});
 		}
 
 		const user = body.data.user;
+		if (!user) {
+			return response.status(404).json({ error: `GitHub user "${username}" was not found` });
+		}
 		const repositories = user.repositories.nodes;
 		const languages = {};
 
