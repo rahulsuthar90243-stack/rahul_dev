@@ -5,13 +5,23 @@ import cors from "cors";      // this middleware is used to share resources betw
 import express from "express";
 import leetcodeRouter from "./routers/leetcode.router.js"
 import githubRouter from "./routers/github.router.js"
-import contectRouter from "./routers/contect.router.js"
+import contactRouter from "./routers/contect.router.js"
 import connectDB from "../src/DB/db.js"
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
 
-app.use(cors());  // Enable CORS for all routes
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Origin is not allowed by CORS"));
+  },
+}));
 app.use(express.json());
 
 app.get("/", (_request, response) => {
@@ -20,7 +30,7 @@ app.get("/", (_request, response) => {
 
 app.use("/api/leetcode", leetcodeRouter);
 app.use("/api/github", githubRouter);
-app.use("/api/contect", contectRouter);
+app.use("/api/contact", contactRouter);
 
 
 export default app;
