@@ -1,152 +1,83 @@
-# Rahul Suthar | Developer Portfolio
+﻿# Rahul Suthar | Developer Portfolio
 
-Personal portfolio website for Rahul Suthar, built with React and Vite. The site presents work, skills, experience, projects, contact information, and live GitHub and LeetCode statistics.
+Personal portfolio for Rahul Suthar. The repository keeps the Vite frontend and Express API as separate deployable applications.
 
-## Features
-
-- Responsive portfolio sections with smooth in-page navigation
-- Intro animation, custom cursor, motion effects, and particle backgrounds
-- Project, skills, experience, testimonials, and contact sections
-- Live GitHub repository, contribution, and language statistics
-- Live LeetCode profile and problem-solving statistics
-- Contact form backed by Express and MongoDB
-- Vite development server with an `/api` proxy to the backend
-
-## Stack
-
-- React 19 and JavaScript
-- Vite 8
-- Tailwind CSS 4
-- Framer Motion
-- React Icons
-- Express 5
-- MongoDB with Mongoose
-- GitHub GraphQL API
-- LeetCode GraphQL API
-
-## Project Structure
+## Repository structure
 
 ```text
-React_Portfolio_Project/
-├── api/                  # Serverless entry point for deployment
-├── backend/
+.
+├── frontend/                  # React + Vite application (Vercel root)
 │   ├── src/
-│   │   ├── controllers/  # GitHub and LeetCode API handlers
-│   │   ├── DB/           # MongoDB connection
-│   │   ├── models/       # Mongoose models
-│   │   ├── routers/      # Express API routes
-│   │   └── server.js     # Express application
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── config/api.js      # Central API endpoint configuration
+│   │   └── section/
+│   ├── .env.example           # Public frontend configuration template
+│   ├── package.json
+│   └── vite.config.js
+├── backend/                   # Express API (Render root)
+│   ├── api/                   # Optional Vercel serverless entry point
+│   ├── src/
+│   │   ├── controllers/
+│   │   ├── DB/
+│   │   ├── models/
+│   │   ├── routers/
+│   │   └── server.js
+│   ├── .env.example           # Server-only environment template
 │   └── package.json
-├── src/
-│   ├── assets/           # Images and other assets
-│   ├── components/       # Reusable UI and data components
-│   ├── section/          # Portfolio page sections
-│   ├── App.jsx           # Application composition
-│   └── main.jsx          # React entry point
-├── index.html
-├── package.json
-└── vite.config.js
+├── .gitignore
+└── package.json               # Workspace command shortcuts
 ```
 
-## Requirements
+## Environment setup
 
-- Node.js 18 or newer
-- npm
-- A MongoDB database for contact submissions
-- A GitHub personal access token with permission to read the required GraphQL data
+Create `frontend/.env` from `frontend/.env.example` and set the API origin and public profile values as needed. For local development, leave `VITE_API_BASE_URL` empty so Vite proxies `/api` to `http://localhost:4000`. For deployment, set `VITE_API_BASE_URL` to the backend origin, such as the Render service URL, in the Vercel project's Environment Variables.
 
-## Installation
+Create `backend/.env` from `backend/.env.example`. Keep the GitHub token, MongoDB credentials, and all other private values here locally and in the backend host's environment settings. Set `FRONTEND_URL` to the frontend origin allowed to call the API; multiple origins can be comma-separated.
+
+Vite embeds every `VITE_*` variable into browser code. These variables are public configuration only. Never put tokens, passwords, or other secrets in `frontend/.env` or Vercel frontend variables.
+
+## Local development
+
+Install dependencies separately:
 
 ```bash
-git clone https://github.com/rahulsuthar90243-stack/rahul_dev.git
-cd React_Portfolio_Project
-npm install
-cd backend
-npm install
-cd ..
+npm --prefix frontend install
+npm --prefix backend install
 ```
 
-## Environment Variables
-
-Create `backend/.env` with server-side values. Never commit this file or expose these values in the frontend.
-
-```env
-PORT=4000
-LEETCODE_USERNAME=your_leetcode_username
-LEETCODE_ENDPOINT=https://leetcode.com/graphql/
-GITHUB_USERNAME=your_github_username
-GITHUB_TOKEN=your_github_personal_access_token
-MONGODB_URL=mongodb+srv://username:password@cluster.mongodb.net
-DB_NAME=your_database_name
-```
-
-The frontend uses relative `/api` URLs by default. For a separately hosted backend, you can optionally define a Vite variable before building:
-
-```env
-VITE_SERVER_API_URL=https://your-backend.example.com
-```
-
-Only variables prefixed with `VITE_` are available to browser code. Keep GitHub tokens, MongoDB credentials, and other private values in the backend environment.
-
-## Development
-
-Start the backend in one terminal:
+Run the backend and frontend in separate terminals:
 
 ```bash
 npm run dev:backend
-```
-
-Start the Vite frontend in another terminal:
-
-```bash
 npm run dev
 ```
 
-Open the URL printed by Vite, usually `http://localhost:5173`.
+The frontend opens at the URL printed by Vite, usually `http://localhost:5173`. Root scripts are shortcuts for the frontend and backend package scripts.
 
-For backend watch mode, run this from the project root:
+## API endpoints
 
-```bash
-npm --prefix backend run dev
-```
+Endpoint URLs are centralized in `frontend/src/config/api.js` and can be overridden with the frontend environment variables below:
 
-The Vite server proxies `/api` requests to `http://localhost:4000`.
-
-## API Routes
-
-| Method | Route | Purpose |
+| Variable | Default path | Purpose |
 | --- | --- | --- |
-| `GET` | `/health` | Backend health check |
-| `GET` | `/api/github` | GitHub statistics; accepts `?username=` |
-| `GET` | `/api/leetcode` | LeetCode statistics; accepts `?username=` |
-| `GET` | `/api/contect` | Read saved contact submissions |
-| `POST` | `/api/contect` | Save a contact submission |
+| `VITE_API_BASE_URL` | empty locally | Backend origin; set to the deployed API origin for production |
+| `VITE_GITHUB_ENDPOINT` | `/api/github` | GitHub statistics |
+| `VITE_LEETCODE_ENDPOINT` | `/api/leetcode` | LeetCode statistics |
+| `VITE_CONTACT_ENDPOINT` | `/api/contact` | Contact form submissions |
+| `VITE_GITHUB_USERNAME` | `rahulsuthar90243-stack` | GitHub profile shown in the portfolio |
+| `VITE_LEETCODE_USERNAME` | `Rahul901` | LeetCode profile shown in the portfolio |
 
-The GitHub and LeetCode routes call their external APIs from the backend so private credentials are not sent to the browser.
-
-## Build and Lint
-
-```bash
-npm run build
-npm run lint
-npm run preview
-```
-
-`npm run preview` serves the latest production build locally.
-
-## Troubleshooting
-
-- Start both the frontend and backend during local development.
-- Confirm `backend/.env` exists and contains `GITHUB_TOKEN` and `LEETCODE_USERNAME`.
-- Check `http://localhost:4000/health` to verify the backend is running.
-- If API requests return `404`, confirm the frontend is using `/api/...` and that Vite is running with the proxy configuration.
-- If contact submissions fail, verify `MONGODB_URL`, `DB_NAME`, and MongoDB network access.
-- Restart the backend after changing environment variables.
+The contact endpoint is `/api/contact`. GitHub and LeetCode requests are made by the backend so their credentials stay server-side.
 
 ## Deployment
 
-Build the frontend with `npm run build`, then deploy the generated `dist/` directory and the backend. Configure all server environment variables in the deployment provider. The `api/index.js` entry point can be used by platforms that support serverless Node functions.
+- **Vercel frontend:** set the project Root Directory to `frontend`. Set `VITE_API_BASE_URL` to the Render backend URL and configure the public profile variables in Vercel Environment Variables, then deploy.
+- **Render backend:** set the service Root Directory to `backend`, use `npm install` to install and `npm start` to run, and configure the values from `backend/.env.example` in Render Environment Variables. Set `FRONTEND_URL` to the deployed Vercel origin.
 
-## License
+## Troubleshooting
 
-This project is intended for personal portfolio use.
+- Check `http://localhost:4000/` to confirm that the local backend is running.
+- If API requests fail locally, start both applications and confirm the Vite proxy target matches the backend port.
+- For a deployed CORS error, verify that Render's `FRONTEND_URL` exactly matches the frontend origin, including `https://` and any preview domain you intend to allow.
+- Restart or redeploy the backend after changing backend environment variables. Rebuild/redeploy the frontend after changing Vite environment variables.
