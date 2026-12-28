@@ -7,14 +7,22 @@ import leetcodeRouter from "./routers/leetcode.router.js"
 import githubRouter from "./routers/github.router.js"
 import contactRouter from "./routers/contect.router.js"
 import connectDB from "../src/DB/db.js"
+import chatBotRouter from "./routers/chatBot.router.js"
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
 
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+const configuredOrigins = (process.env.FRONTEND_URL || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+const allowedOrigins = [...new Set([
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+  ...configuredOrigins,
+])];
 
 app.use(cors({
   origin(origin, callback) {
@@ -31,6 +39,7 @@ app.get("/", (_request, response) => {
 app.use("/api/leetcode", leetcodeRouter);
 app.use("/api/github", githubRouter);
 app.use("/api/contact", contactRouter);
+app.use("/api/chat", chatBotRouter);
 
 
 export default app;
