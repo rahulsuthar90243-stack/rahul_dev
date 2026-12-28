@@ -6,38 +6,8 @@ import ChatHeader from "./ChatHeader";
 import ChatMessages from "./ChatMessages";
 import QuickPrompts from "./QuickPrompts";
 import WelcomeState from "./WelcomeState";
+import { API_ENDPOINTS } from "../config/api";
 import "./chatBot.css";
-
-function getReply(question) {
-  const query = question.toLowerCase();
-  if (/contact|hire|role|email|reach/.test(query))
-    return {
-      text: "Rahul is open to Full Stack Developer and automation opportunities. You can get in touch through the contact section.",
-      link: "#contact",
-      linkLabel: "Contact Rahul",
-    };
-  if (/stack|technolog|skill|language/.test(query))
-    return {
-      text: "Rahul works with React, JavaScript, Tailwind CSS, Node.js, Express, MongoDB, Python, FastAPI, Docker, Git, and n8n.",
-      link: "#skills",
-      linkLabel: "See the tech stack",
-    };
-  if (/project|work|build|app|automation|ai/.test(query))
-    return {
-      text: "Rahul builds full stack web apps and practical AI automations. Projects include Knowva AI, a document Q&A assistant, Axiora, and APIForge.",
-      link: "#projects",
-      linkLabel: "Explore projects",
-    };
-  if (/about|experience|who/.test(query))
-    return {
-      text: "Rahul Suthar is a full stack developer with hands-on automation experience. He builds web apps and AI workflows that solve practical problems.",
-      link: "#about",
-      linkLabel: "About Rahul",
-    };
-  return {
-    text: "I can help you explore Rahul's projects, tech stack, background, or contact details. What would you like to know?",
-  };
-}
 
 export default function ChatBot() {
   const [homeVisible, setHomeVisible] = useState(false);
@@ -47,9 +17,6 @@ export default function ChatBot() {
   const [typing, setTyping] = useState(false);
   const messageId = useRef(0);
   const messagesRef = useRef(null);
-  const replyTimer = useRef(null);
-
-  useEffect(() => () => clearTimeout(replyTimer.current), []);
 
   useEffect(() => {
     const homeSection = document.getElementById("home");
@@ -79,7 +46,7 @@ export default function ChatBot() {
     }
   }, [messages, open, typing]);
 
-  const sendMessage = (text) => {
+  const sendMessage = async (text) => {
     const cleanText = text.trim();
     if (!cleanText || typing) return;
     const id = ++messageId.current;
@@ -89,13 +56,43 @@ export default function ChatBot() {
     ]);
     setInput("");
     setTyping(true);
-    replyTimer.current = setTimeout(() => {
+
+    try {
+      const response = await fetch(API_ENDPOINTS.chat, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: cleanText }),
+      });
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok || !result?.success || typeof result.answer !== "string") {
+        throw new Error(
+          typeof result?.message === "string"
+            ? result.message
+            : `Chat request failed (${response.status})`,
+        );
+      }
+
       setMessages((current) => [
         ...current,
-        { id: `reply-${id}`, role: "assistant", ...getReply(cleanText) },
+        { id: `reply-${id}`, role: "assistant", text: result.answer },
       ]);
+    } catch (error) {
+      const isNetworkError = error instanceof TypeError;
+      setMessages((current) => [
+        ...current,
+        {
+          id: `reply-${id}`,
+          role: "assistant",
+          text: isNetworkError
+            ? "I couldn't reach the answer service. Please try again in a moment."
+            : error.message,
+        },
+      ]);
+      console.error("Chat request failed:", error);
+    } finally {
       setTyping(false);
-    }, 650);
+    }
   };
 
   const handleSubmit = (event) => {

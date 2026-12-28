@@ -118,18 +118,29 @@ function Projects() {
   });
   const activeProject = projects[activeIndex]
 
+  const goToProject = (index) => {
+    if (!sceneRef.current) return;
+    const sectionTop = sceneRef.current.getBoundingClientRect().top + window.scrollY;
+    const travelDistance = Math.max(0, sceneRef.current.offsetHeight - window.innerHeight);
+    const progress = projects.length > 1 ? index / (projects.length - 1) : 0;
+    window.scrollTo({
+      top: sectionTop + travelDistance * progress,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+
   return (
     <section id='projects'
     ref={sceneRef}
     className='relative text-white'
     style={{
-      height : `${(isMobile ? 85 : 100)*projects.length}vh`,
+      height : `${100 * projects.length}svh`,
       backgroundColor : activeProject.bgColor,
       transition : "background-color 400ms ease"
     }}
     >
 
-      <div className='sticky top-0 h-screen flex flex-col items-center overflow-hidden pt-5 sm:pt-6'>
+      <div className='sticky top-0 h-[100svh] flex flex-col items-center overflow-hidden touch-pan-y pt-5 sm:pt-6'>
         <h2 className='z-10 text-center text-base font-semibold sm:text-lg'>
           My Work
         </h2>
@@ -157,7 +168,7 @@ function Projects() {
          </AnimatePresence>
 
          <motion.div ref={idx === activeIndex ? imageRef : null} onPointerMove={handleImagePointerMove} onPointerLeave={resetImagePointer}
-          className={`group relative w-full overflow-hidden rounded-md bg-black/20 shadow-[0_24px_45px_-18px_rgba(0,0,0,0.85)] sm:rounded-lg ${isMobile ? "aspect-[4/7] max-h-[75vh] max-w-[430px]" : "aspect-video"}`}
+          className={`group relative w-full touch-pan-y overflow-hidden rounded-md bg-black/20 shadow-[0_24px_45px_-18px_rgba(0,0,0,0.85)] sm:rounded-lg ${isMobile ? "aspect-[4/7] max-h-[72svh] max-w-[430px]" : "aspect-video"}`}
           style={{zIndex:10, perspective: 1100, rotateX: cursorMotionEnabled ? rotateX : 0, rotateY: cursorMotionEnabled ? rotateY : 0, transformStyle: "preserve-3d", transition: "box-shadow 250ms ease"}}>
           <motion.img src={project.image} alt={project.title}
           className='h-full w-full object-contain drop-shadow-2xl'
@@ -176,13 +187,28 @@ function Projects() {
           </div>
          ))}
         </div>
-        <div className={`absolute z-30 ${isMobile ? "bottom-6" : "bottom-10"}`}>
-          <a href={activeProject?.link} 
+        <div className={`absolute z-30 flex flex-col items-center gap-3 ${isMobile ? "bottom-4" : "bottom-8"}`}>
+          <div className="flex items-center gap-2" aria-label="Choose a project">
+            {projects.map((project, index) => (
+              <button
+                key={project.title}
+                type="button"
+                onClick={() => goToProject(index)}
+                aria-label={`Show project ${index + 1}: ${project.title.trim()}`}
+                aria-current={activeIndex === index ? "step" : undefined}
+                className={`h-2.5 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${activeIndex === index ? "w-7 bg-white" : "w-2.5 bg-white/45 hover:bg-white/75"}`}
+              />
+            ))}
+          </div>
+          <a href={activeProject?.link}
           target='_blank'
           rel='noopener noreferrer'
-          className='inline-block px-6 py-3 font-semibold rounded-lg bg-white text-black hover:bg-gray-200 transition-all'
-          aria-label={`View ${activeProject?.title}`}
-          >View Project</a>
+          className='group inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-[#a7fff0]/70 bg-gradient-to-r from-[#1cd8d2] to-[#00bf8f] px-6 py-3 text-sm font-bold tracking-wide text-[#03140f] shadow-[0_8px_30px_rgba(0,191,143,0.24)] transition duration-200 hover:-translate-y-0.5 hover:border-white hover:from-[#75fff0] hover:to-[#42e6a4] hover:shadow-[0_12px_34px_rgba(28,216,210,0.34)] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-7'
+          aria-label={`View ${activeProject?.title.trim()} project (opens in a new tab)`}
+          >
+            <span>View {activeProject?.title.trim()}</span>
+            <span aria-hidden="true" className="text-lg leading-none transition-transform duration-200 group-hover:translate-x-1">↗</span>
+          </a>
         </div>
       </div>
     </section>

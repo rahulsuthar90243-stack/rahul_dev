@@ -6,6 +6,8 @@ import { SiPython } from "react-icons/si";
 import { SiMongodb } from "react-icons/si";
 import { SiExpress } from "react-icons/si";
 import { SiFastapi } from "react-icons/si";
+import { VscMcp } from "react-icons/vsc";
+
 import { SiCplusplus, SiDocker, SiGit, SiJavascript, SiJira, SiN8N } from "react-icons/si";
 import { motion, useMotionValue } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +30,8 @@ function Skills() {
     {icon: <SiDocker /> , name: "Docker"},
     {icon: <SiN8N /> , name: "n8n"},
     {icon: <SiJira /> , name: "Jira"},
+    {icon: <VscMcp/> , name: "MCP Server"},
+    
   ];
 
   const repeated  = [...skills, ...skills]

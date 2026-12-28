@@ -16,8 +16,8 @@
 }
 
 .chatbot-panel {
-  width: min(410px, calc(100vw - 32px));
-  height: min(500px, calc(100dvh - 105px));
+  width: min(430px, calc(100vw - 32px));
+  height: min(540px, calc(100dvh - 95px));
   min-height: 350px;
   margin-bottom: 14px;
   display: flex;
@@ -61,6 +61,11 @@
 .chatbot-message-row.is-user { justify-content: flex-end; }
 .chatbot-bubble { max-width: calc(100% - 40px); padding: 11px 14px; border: 1px solid #37d9b222; border-radius: 19px 19px 19px 7px; background: var(--chat-panel); color: var(--chat-text); font-size: 14px; line-height: 1.5; box-shadow: 0 3px 14px #37d9b208; }
 .chatbot-bubble p { margin: 0; }
+.chatbot-bubble p + p { margin-top: 9px; }
+.chatbot-bubble ul { margin: 8px 0 0; padding-left: 19px; }
+.chatbot-bubble li + li { margin-top: 6px; }
+.chatbot-bubble a:not(.chatbot-inline-link) { color: var(--chat-accent); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
+.chatbot-bubble strong { color: #ffffff; font-weight: 800; }
 .chatbot-bubble--user { max-width: 84%; border: 0; border-radius: 19px 19px 7px 19px; background: #4b49df; }
 .chatbot-inline-link { display: inline-flex; gap: 6px; margin-top: 9px; padding: 5px 10px; border-radius: 999px; background: #222731; color: var(--chat-accent); font-size: 12px; font-weight: 800; text-decoration: none; }
 .chatbot-inline-link:hover { background: #2c3440; }
@@ -104,11 +109,11 @@
 @keyframes kiyut-chip-bounce { 0%, 100% { transform: translateY(-3px); } 45% { transform: translateY(-6px); } }
 
 @media (max-width: 520px) {
-  .chatbot-root { right: 12px; bottom: 12px; }
-  .chatbot-panel { width: calc(100vw - 24px); height: min(520px, calc(100dvh - 80px)); min-height: 330px; border-radius: 23px; }
+  .chatbot-root { right: 8px; bottom: 8px; }
+  .chatbot-panel { width: calc(100vw - 16px); height: min(590px, calc(100dvh - 64px)); min-height: min(390px, calc(100dvh - 64px)); border-radius: 23px; }
   .chatbot-header { min-height: 64px; padding: 9px 12px; }
   .chatbot-header-actions button:last-child { display: grid; }
-  .chatbot-bubble { font-size: 13px; }
+  .chatbot-bubble { font-size: 14px; line-height: 1.55; }
   .chatbot-welcome span { max-width: 245px; }
 }
 @media (prefers-reduced-motion: reduce) {

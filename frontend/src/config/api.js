@@ -13,5 +13,6 @@ export const API_ENDPOINTS = {
   github: resolveEndpoint(env.VITE_GITHUB_ENDPOINT, "/api/github"),
   leetcode: resolveEndpoint(env.VITE_LEETCODE_ENDPOINT, "/api/leetcode"),
   contact: resolveEndpoint(env.VITE_CONTACT_ENDPOINT, "/api/contact"),
+  chat: resolveEndpoint(env.VITE_CHAT_ENDPOINT, "/api/chat"),
 };
 
