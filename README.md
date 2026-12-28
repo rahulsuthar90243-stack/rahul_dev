@@ -65,10 +65,11 @@ Endpoint URLs are centralized in `frontend/src/config/api.js` and can be overrid
 | `VITE_GITHUB_ENDPOINT` | `/api/github` | GitHub statistics |
 | `VITE_LEETCODE_ENDPOINT` | `/api/leetcode` | LeetCode statistics |
 | `VITE_CONTACT_ENDPOINT` | `/api/contact` | Contact form submissions |
+| `VITE_CHAT_ENDPOINT` | `/api/chat` | Portfolio assistant questions |
 | `VITE_GITHUB_USERNAME` | `rahulsuthar90243-stack` | GitHub profile shown in the portfolio |
 | `VITE_LEETCODE_USERNAME` | `Rahul901` | LeetCode profile shown in the portfolio |
 
-The contact endpoint is `/api/contact`. GitHub and LeetCode requests are made by the backend so their credentials stay server-side.
+The backend exposes `/api/contact` for form submissions and `/api/chat` for Kiyut AI. The chat endpoint uses the profile context in `backend/src/chatBotServer/aboutRAG.ts` and requires `GOOGLE_API_KEY` in the backend environment. GitHub and LeetCode requests are made by the backend so their credentials stay server-side.
 
 ## Deployment
 
